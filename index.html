@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Çıtımık | Kuruyemiş</title>
+  <meta name="description" content="Tazeliğin en çıtır hali Çıtımık Kuruyemiş">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FDFBF7',
+            sage: '#8DA399',
+            earth: '#5D4037',
+            sageLight: '#A5BDB0',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+    rel="stylesheet">
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #5D4037;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .masonry-grid {
+      column-count: 1;
+      column-gap: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .masonry-grid {
+        column-count: 2;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .masonry-grid {
+        column-count: 3;
+      }
+    }
+
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 1.5rem;
+    }
+
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-sage selection:text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const { motion, useScroll, useTransform } = window.Motion;
+
+    // Icons
+    const MapPinIcon = ({ size = 20 }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-map-pin"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 15 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>
+    );
+    const MessageCircleIcon = ({ size = 20 }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-message-circle"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg>
+    );
+    const InstagramIcon = ({ size = 20 }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-instagram"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg>
+    );
+    const InfoIcon = ({ size = 20 }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-info"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
+    );
+    const PhoneIcon = ({ size = 20 }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-phone"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+    );
+
+    const images = [
+      "WhatsApp Image 2026-03-14 at 21.45.46.jpeg",
+      "WhatsApp Image 2026-03-14 at 21.45.53.jpeg",
+      "WhatsApp Image 2026-03-14 at 21.45.59.jpeg",
+      "WhatsApp Image 2026-03-14 at 21.46.05.jpeg",
+      "WhatsApp Image 2026-03-14 at 21.46.10.jpeg",
+      "WhatsApp Image 2026-03-14 at 21.46.22.jpeg",
+      "WhatsApp Image 2026-03-14 at 21.46.37.jpeg",
+      "WhatsApp Image 2026-03-14 at 21.46.42.jpeg"
+    ];
+
+    const Header = () => {
+      const scrollToSection = (id) => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      };
+
+      return (
+        <motion.header
+          initial={{ y: -100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="fixed top-0 left-0 right-0 z-50 bg-cream/90 backdrop-blur-xl border-b border-sage/30 px-6 py-3 flex justify-between items-center shadow-sm"
+        >
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => window.scrollTo(0, 0)}>
+            <img src="citimoklogo_center.png" alt="Çıtımık Logo" className="h-[76px] md:h-[96px] w-auto object-contain" />
+          </div>
+          <nav className="hidden md:flex items-center gap-6">
+            <button onClick={() => scrollToSection('about')} className="text-earth hover:text-sage transition-colors font-medium flex items-center gap-2">
+              <InfoIcon /> Hakkımızda
+            </button>
+            <button onClick={() => scrollToSection('contact')} className="text-earth hover:text-sage transition-colors font-medium flex items-center gap-2">
+              <MapPinIcon /> Neredeyiz?
+            </button>
+            <button onClick={() => scrollToSection('contact')} className="text-earth hover:text-sage transition-colors font-medium flex items-center gap-2">
+              <MessageCircleIcon /> Yaz Bize
+            </button>
+            <a href="https://www.instagram.com/citimik_kuruyemis?igsh=NW5uOWNwNWUzZjdh" target="_blank" rel="noreferrer" className="text-earth hover:text-sage transition-colors font-medium flex items-center gap-2">
+              <InstagramIcon /> Instagram
+            </a>
+          </nav>
+        </motion.header>
+      );
+    }
+
+    const FleeingLetter = ({ char }) => {
+      const [pos, setPos] = useState({ x: 0, y: 0 });
+      const [isHovered, setIsHovered] = useState(false);
+      const [rotation, setRotation] = useState(0);
+
+      useEffect(() => {
+        let interval;
+        if (isHovered) {
+          setPos({ x: (Math.random() - 0.5) * 160, y: (Math.random() - 0.5) * 160 });
+          setRotation((Math.random() - 0.5) * 45);
+
+          interval = setInterval(() => {
+            setPos({ x: (Math.random() - 0.5) * 160, y: (Math.random() - 0.5) * 160 });
+            setRotation((Math.random() - 0.5) * 45);
+          }, 350);
+        } else {
+          setPos({ x: 0, y: 0 });
+          setRotation(0);
+        }
+        return () => clearInterval(interval);
+      }, [isHovered]);
+
+      return (
+        <span
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          className="inline-block p-1 sm:p-2 cursor-crosshair"
+        >
+          <motion.div
+            animate={{
+              x: pos.x,
+              y: pos.y,
+              scale: isHovered ? 1.3 : 1,
+              color: isHovered ? '#8DA399' : '#5D4037',
+              rotate: rotation
+            }}
+            transition={{ type: "spring", stiffness: 120, damping: 10 }}
+            className="font-serif text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold relative"
+            style={{ display: "inline-block", zIndex: isHovered ? 50 : 1 }}
+          >
+            {char}
+          </motion.div>
+        </span>
+      );
+    }
+
+    const Hero = () => {
+      return (
+        <section className="relative min-h-screen flex flex-col justify-center items-center text-center px-4 pt-32 md:pt-48 overflow-hidden">
+          {/* Abstract floating shapes */}
+          <motion.div
+            animate={{
+              y: [0, -20, 0],
+              rotate: [0, 5, -5, 0]
+            }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute top-1/4 left-1/4 w-64 h-64 bg-sage/20 rounded-full mix-blend-multiply filter blur-3xl opacity-70"
+          />
+          <motion.div
+            animate={{
+              x: [0, 30, 0],
+              y: [0, 20, 0]
+            }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-[#e0d3c1]/40 rounded-full mix-blend-multiply filter blur-3xl opacity-70"
+          />
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="z-10 max-w-4xl mx-auto flex flex-col items-center justify-center w-full"
+          >
+            <h1 className="font-serif text-5xl md:text-7xl font-bold text-earth mb-6 leading-tight">
+              Tazeliğin En <br /><span className="text-sage italic">Çıtır</span> Hali
+            </h1>
+            <p className="text-lg md:text-xl text-earth/80 max-w-2xl mx-auto mb-10">
+              Modern kuruyemiş deneyimi. En seçkin yörelerden toplanan, taptaze ve doğal lezzetler Çıtımık'ta sizleri bekliyor.
+            </p>
+
+            <div className="w-full max-w-4xl mx-auto flex justify-center items-center mt-12 md:mt-20 mb-6 md:mb-10 select-none flex-wrap">
+              {"ÇITIMIK".split("").map((char, i) => (
+                <FleeingLetter key={i} char={char} />
+              ))}
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="flex flex-col items-center gap-8 w-full"
+            >
+              <div className="flex flex-wrap justify-center gap-3 sm:gap-4 text-xs sm:text-sm font-medium text-earth/70">
+                <span className="px-5 py-2.5 rounded-full shadow-sm border border-sage/20 bg-white/60 backdrop-blur-sm flex items-center gap-2">🌱 %100 Doğal</span>
+                <span className="px-5 py-2.5 rounded-full shadow-sm border border-sage/20 bg-white/60 backdrop-blur-sm flex items-center gap-2">🔥 Günlük Kavrulmuş</span>
+                <span className="px-5 py-2.5 rounded-full shadow-sm border border-sage/20 bg-white/60 backdrop-blur-sm flex items-center gap-2">✨ Premium Kalite</span>
+              </div>
+            </motion.div>
+          </motion.div>
+        </section>
+      );
+    }
+
+    const About = () => {
+      return (
+        <section className="py-24 px-6 md:px-12 max-w-6xl mx-auto" id="about">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="bg-white/40 backdrop-blur-md rounded-[3rem] p-8 md:p-16 border border-sage/10"
+          >
+            <div className="text-center mb-8">
+              <h2 className="font-serif text-4xl font-bold text-earth mb-4">Hakkımızda</h2>
+              <div className="w-20 h-1 bg-sage mx-auto rounded-full mb-8"></div>
+            </div>
+
+            <div className="prose prose-earth mx-auto text-center">
+              <p className="text-lg text-earth/60 italic">
+                Sizin hikayeniz buraya gelecek...
+              </p>
+            </div>
+          </motion.div>
+        </section>
+      );
+    }
+
+    const Gallery = () => {
+      return (
+        <section className="py-24 px-6 md:px-12 max-w-7xl mx-auto" id="gallery">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            className="text-center mb-16"
+          >
+            <h2 className="font-serif text-4xl md:text-5xl font-bold text-earth mb-4">Lezzet Galerisi</h2>
+            <p className="text-earth/70 flex justify-center items-center gap-2">Doğallığı gözlerinizle görün <span className="text-sage">✦</span></p>
+          </motion.div>
+
+          <div className="masonry-grid">
+            {images.map((src, idx) => (
+              <motion.div
+                key={idx}
+                className="masonry-item relative rounded-3xl overflow-hidden cursor-pointer shadow-md transition-all duration-500 ease-out z-10 hover:!-translate-y-3 hover:!scale-[1.03] hover:!shadow-2xl hover:!z-50 group/item"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: (idx % 3) * 0.1 }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-earth/60 via-transparent to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity duration-500 z-10 rounded-3xl flex items-end justify-center pb-6">
+                  <span className="text-white font-serif italic text-xl tracking-wide translate-y-4 group-hover/item:translate-y-0 transition-transform duration-500">Taptaze</span>
+                </div>
+                <img src={src} alt={`Galeri Görseli ${idx + 1}`} className="w-full h-auto object-cover rounded-3xl block" />
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    const Contact = () => {
+      return (
+        <section className="py-24 px-6 md:px-12 max-w-6xl mx-auto" id="contact">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="bg-white/60 backdrop-blur-lg rounded-[3rem] p-8 md:p-16 shadow-xl border border-sage/20"
+          >
+            <div className="text-center mb-12">
+              <h2 className="font-serif text-4xl font-bold text-earth mb-4">Bizimle İletişime Geçin</h2>
+              <p className="text-earth/70">Mağazamıza uğrayın</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Action Cards */}
+              <div className="flex flex-col gap-6">
+                <motion.a
+                  href="https://wa.me/905050035371"
+                  target="_blank"
+                  whileHover={{ scale: 1.03, y: -5 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="bg-sage text-white p-8 rounded-3xl flex flex-col items-center justify-center gap-4 shadow-lg hover:shadow-sage/40 transition-shadow"
+                >
+                  <MessageCircleIcon size={48} />
+                  <h3 className="text-2xl font-serif font-semibold">WhatsApp'tan Yazın</h3>
+                  <p className="text-white/80 text-center text-lg font-medium">+90 505 003 53 71</p>
+                </motion.a>
+
+                <motion.div
+                  className="border-2 border-sage/30 bg-white/50 text-earth p-8 rounded-3xl flex flex-col items-center justify-center gap-4 hover:border-sage transition-colors"
+                >
+                  <PhoneIcon size={48} className="text-sage" />
+                  <h3 className="text-2xl font-serif font-semibold">Bizi Arayın</h3>
+                  <div className="flex flex-col items-center gap-1 text-center font-medium">
+                    <a href="tel:+905050035371" className="hover:text-sage transition-colors text-lg text-earth/80">+90 505 003 53 71</a>
+                    <a href="tel:+905465279767" className="hover:text-sage transition-colors text-lg text-earth/80">+90 546 527 97 67</a>
+                  </div>
+                </motion.div>
+
+                <motion.a
+                  href="https://www.instagram.com/citimik_kuruyemis?igsh=NW5uOWNwNWUzZjdh"
+                  target="_blank"
+                  whileHover={{ scale: 1.03, y: -5 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="border-2 border-sage/30 bg-white/50 text-sage p-8 rounded-3xl flex flex-col items-center justify-center gap-4 hover:border-sage transition-colors"
+                >
+                  <InstagramIcon size={48} />
+                  <h3 className="text-2xl text-earth font-serif font-semibold">Bizi Takip Et</h3>
+                  <p className="text-earth/70 text-center text-sm">En yeni ürünlerimizi Instagram'da keşfedin.</p>
+                </motion.a>
+              </div>
+
+              {/* Map */}
+              <motion.a
+                href="https://maps.app.goo.gl/CkSgqJC2CFpQCEDu7?g_st=iw"
+                target="_blank"
+                whileHover={{ scale: 1.02 }}
+                className="rounded-3xl overflow-hidden h-full min-h-[300px] border-2 border-sage/10 relative block group"
+              >
+                <div className="absolute inset-0 bg-sage/10 group-hover:bg-sage/20 transition-colors z-10 pointer-events-none" />
+                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-white/40 backdrop-blur-sm">
+                  <MapPinIcon size={56} className="text-earth mb-3 drop-shadow-md" />
+                  <span className="bg-earth text-white px-6 py-2 rounded-full font-medium shadow-xl">Haritada Gör</span>
+                </div>
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d12041.123594049814!2d28.9783589!3d41.025658!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14cab9e7a7777c43%3A0x4c76cf3d0acb13f!2sKarak%C3%B6y%2C%20Beyo%C4%9Flu%2F%C4%B0stanbul!5e0!3m2!1str!2str!4v1700000000000!5m2!1str!2str"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0, filter: 'grayscale(100%) opacity(0.9) contrast(1.1)' }}
+                  allowFullScreen=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="w-full h-full object-cover pointer-events-none"
+                ></iframe>
+              </motion.a>
+            </div>
+          </motion.div>
+        </section>
+      );
+    }
+
+    const Footer = () => (
+      <footer className="py-12 px-6 border-t border-sage/20 mt-12 pb-32 md:pb-12 bg-white/30 backdrop-blur-sm">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-left mb-12">
+            {/* KVKK Section */}
+            <div className="flex flex-col gap-4">
+              <h4 className="font-serif font-semibold text-earth flex items-center gap-2">
+                <InfoIcon size={18} className="text-sage" /> KVKK Aydınlatma Metni (Özet)
+              </h4>
+              <p className="text-xs text-earth/70 leading-relaxed">
+                WhatsApp üzerinden bizimle paylaştığınız ad, adres ve telefon bilgileriniz, yalnızca siparişlerinizin teslimatını gerçekleştirmek amacıyla kullanılmaktadır. Verileriniz başka bir amaçla kaydedilmez veya üçüncü şahıslarla paylaşılmaz.
+              </p>
+            </div>
+
+            {/* Information Note */}
+            <div className="flex flex-col gap-4">
+              <h4 className="font-serif font-semibold text-earth flex items-center gap-2">
+                <MessageCircleIcon size={18} className="text-sage" /> Bilgi Notu
+              </h4>
+              <p className="text-xs text-earth/70 leading-relaxed">
+                Bu web sitesi üzerinden doğrudan kredi kartı ile satış yapılmamaktadır. Sitedeki fiyatlar ve stok durumları bilgilendirme amaçlı olup, kesin sipariş onayı WhatsApp hattımız üzerinden verilmektedir.
+              </p>
+            </div>
+
+            {/* Store Details */}
+            <div className="flex flex-col gap-4">
+              <h4 className="font-serif font-semibold text-earth flex items-center gap-2">
+                <MapPinIcon size={18} className="text-sage" /> Mağaza Künyesi
+              </h4>
+              <div className="text-xs text-earth/70 flex flex-col gap-2">
+                <p><strong>İşletme Adı:</strong> [İŞLETME ADI]</p>
+                <p><strong>Adres:</strong> [AÇIK ADRES]</p>
+                <p><strong>Vergi Dairesi:</strong> [VERGİ DAİRESİ]</p>
+                <p><strong>Vergi Numarası:</strong> [VERGİ NUMARASI]</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="pt-8 border-t border-sage/10 text-center">
+            <p className="text-xs text-earth/50">© {new Date().getFullYear()} Çıtımık. Tüm hakları saklıdır.</p>
+          </div>
+        </div>
+      </footer>
+    )
+
+    const App = () => {
+      return (
+        <React.Fragment>
+          <Header />
+          <main>
+            <Hero />
+            <Gallery />
+            <Contact />
+            <About />
+          </main>
+          <Footer />
+
+          {/* Mobile Navigation Bar */}
+          <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-sage/20 p-4 pb-6 flex justify-around items-center z-50">
+            <button onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })} className="flex flex-col items-center gap-1 text-earth hover:text-sage transition-colors">
+              <InfoIcon size={24} />
+              <span className="text-xs font-medium">Hakkımızda</span>
+            </button>
+            <a href="https://maps.app.goo.gl/CkSgqJC2CFpQCEDu7?g_st=iw" target="_blank" className="flex flex-col items-center gap-1 text-earth hover:text-sage transition-colors">
+              <MapPinIcon size={24} />
+              <span className="text-xs font-medium">Konum</span>
+            </a>
+            <a href="https://wa.me/905050035371" target="_blank" className="flex flex-col items-center gap-1 text-sage">
+              <MessageCircleIcon size={24} />
+              <span className="text-xs font-medium">Yaz Bize</span>
+            </a>
+            <a href="https://www.instagram.com/citimik_kuruyemis?igsh=NW5uOWNwNWUzZjdh" target="_blank" className="flex flex-col items-center gap-1 text-earth hover:text-sage transition-colors">
+              <InstagramIcon size={24} />
+              <span className="text-xs font-medium">Instagram</span>
+            </a>
+          </div>
+        </React.Fragment>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+
+</html>
